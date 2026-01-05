@@ -8,24 +8,48 @@ bot = commands.Bot(command_prefix='$', intents=intents)
 
 @bot.event
 async def on_ready():
-    print(f'Ha iniciado sesión como {bot.user}')
+    print('Ha iniciado sesión como ' + str(bot.user))
 
-consejos = [
-    "Apaga las luces cuando no las necesites.",
-    "Reduce, reutiliza y recicla siempre que puedas.",
-    "Lleva una botella reutilizable en lugar de comprar botellas de plástico.",
-    "Evita el plástico de un solo uso cuando tengas alternativas.",
-    "Usa transporte público, camina o usa bicicleta cuando sea posible.",
-    "No desperdicies agua al ducharte o lavarte los dientes.",
-    "Planta un árbol o cuida plantas en casa.",
-    "Compra solo lo que realmente necesites para evitar desperdicio.",
-    "Separa correctamente tus residuos en orgánicos, reciclables y no reciclables.",
-    "Comparte buenos hábitos ambientales con tus amigos y familia."
-]
+memes = {
+    "animales": [
+        ("https://link-meme-perro1", 6),   # común
+        ("https://link-meme-gato1", 6),    # común
+        ("https://link-meme-capybara", 2), # raro
+        ("https://link-meme-pandaLegend", 1) # legendario
+    ],
+    "escuela": [
+        ("https://link-meme-tarea1", 6),
+        ("https://link-meme-examen1", 4),
+        ("https://link-meme-profeLegend", 1)
+    ],
+}
+
+def elegir_meme(categoria):
+    items = memes.get(categoria, [])
+    if not items:
+        return None
+    links = [x[0] for x in items]
+    pesos = [x[1] for x in items]
+    return random.choices(links, weights=pesos, k=1)[0]
 
 @bot.command()
-async def consejo(ctx):
-    tip = random.choice(consejos)
-    await ctx.send(tip)
+async def animales(ctx):
+    meme = elegir_meme("animales")
+    await ctx.send(meme if meme else "No hay memes en esa categoría.")
 
-bot.run("ña")
+@bot.command()
+async def escuela(ctx):
+    meme = elegir_meme("escuela")
+    await ctx.send(meme if meme else "No hay memes en esa categoría.")
+
+@bot.command()
+async def meme(ctx, categoria=None):
+    if categoria is None:
+        categoria = random.choice(list(memes.keys()))
+    meme = elegir_meme(categoria)
+    if meme is None:
+        await ctx.send("Categorías: " + ", ".join(memes.keys()))
+    else:
+        await ctx.send(meme)
+
+bot.run("TU_TOKEN_AQUI")
